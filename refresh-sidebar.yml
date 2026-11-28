@@ -1,0 +1,61 @@
+name: Refresh Rook Republic Sidebar
+
+on:
+  schedule:
+    # Twice daily: 06:17 and 18:17 UTC.
+    # GitHub may delay scheduled workflows during busy periods.
+    - cron: "17 6,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rook-republic-sidebar-refresh
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    name: Fetch data and rebuild sidebar images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: republic_recovery/requirements.txt
+
+      - name: Restore Chess.com API cache
+        uses: actions/cache@v4
+        with:
+          path: republic_recovery/data/api_cache.json
+          key: ${{ runner.os }}-rook-republic-api-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-rook-republic-api-
+
+      - name: Install dependencies
+        working-directory: republic_recovery
+        run: python -m pip install -r requirements.txt
+
+      - name: Rebuild sidebar PNGs
+        working-directory: republic_recovery
+        run: python -m generator.build
+
+      - name: Commit changed sidebar images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add republic_recovery/images/
+          if git diff --cached --quiet; then
+            echo "No sidebar image changes to publish."
+          else
+            git commit -m "chore: refresh Rook Republic sidebar images"
+            git push
+          fi
