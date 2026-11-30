@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rook Republic — International Citizens Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#192230;--panel2:#202c3c;--line:#344358;--text:#edf3fa;--muted:#a9b8ca;--accent:#7db7ff;--good:#61d6a2;--warn:#ffd27a;--bad:#ff8585}
+*{box-sizing:border-box}body{margin:0;padding:26px 15px 48px;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}main{max-width:1250px;margin:auto}
+h1{font-size:clamp(1.6rem,4vw,2.25rem);line-height:1.15;margin:0 0 7px}h2{font-size:1.18rem;margin:0 0 13px}h3{font-size:1rem;margin:0 0 8px}p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:.88rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}.topline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.rook{font-size:2rem}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px;align-items:center}button,select,input{font:inherit}button{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer}button.primary{background:#285b91;border-color:#4388ca}button:disabled{opacity:.45;cursor:not-allowed}button.active{border-color:var(--accent);background:#294766}
+select,input[type=date],input[type=search]{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#111a26;color:var(--text)}input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:15px}.stat{background:var(--panel2);padding:12px;border-radius:10px;min-width:0}.stat strong{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stat span{color:var(--muted);font-size:.83rem}
+progress{width:100%;height:13px;margin-top:12px;accent-color:var(--good)}.status{min-height:1.5em;margin-top:9px;color:var(--accent)}.warning{color:var(--warn)}.error{color:var(--bad)}.success{color:var(--good)}
+.tag{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:.8rem}
+.table-wrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:10px;margin-top:10px}table{width:100%;border-collapse:collapse;min-width:440px}th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}th{position:sticky;top:0;background:#263448;z-index:1}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}tfoot td{font-weight:800;background:var(--panel2)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}textarea{width:100%;min-height:90px;margin-top:8px;padding:10px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:#111a26;color:var(--text)}
+.chart-wrap{position:relative;background:#111a26;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:12px}canvas{display:block;width:100%;height:390px;touch-action:pan-y}.tooltip{position:absolute;display:none;pointer-events:none;background:#263448;border:1px solid #6b829e;border-radius:9px;padding:9px 11px;box-shadow:0 8px 25px #0008;font-size:.82rem;min-width:150px;max-width:240px;z-index:5}.tiprow{display:flex;gap:7px;align-items:center;margin-top:3px}.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.series-menu{border:1px solid var(--line);border-radius:10px;padding:10px;background:#111a26;margin-top:10px}.series-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px;max-height:240px;overflow:auto;margin-top:10px}.series-item{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:6px;background:#1a2635;min-width:0}.series-item span{overflow-wrap:anywhere}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.filter-row label{color:var(--muted);font-size:.88rem}.pill{border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}.legend-item{display:flex;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
+@media(max-width:650px){body{padding:16px 9px 32px}.panel{padding:13px}canvas{height:320px}.controls button{flex:1 1 auto}}
+</style>
+</head>
+<body><main>
+<div class="topline"><div class="rook"><img src="https://Wildis-the-HACKER.github.io/RooooK.png" style="width: 100px; height: auto;"></div><div><h1>International Citizens Tracker</h1><div class="muted">Rook Republic · Chess.com PubAPI · v2</div></div></div>
+<p class="muted">Current-member demographics, reconstructed daily growth, and country / regional trends since June 1, 2026.</p>
+
+<section class="panel">
+<h2>Scan & cache</h2>
+<p class="small muted">Club: <strong>the-rook-republic-chess-club</strong>. Requests run sequentially. The seven-day cache age is measured from the moment a full refresh is started—not when it finishes.</p>
+<div class="controls">
+<button class="primary" id="startBtn">Start / Resume</button><button id="pauseBtn" disabled>Pause after current request</button><button id="retryBtn" disabled>Retry failed profiles</button><button id="forceBtn">Force full refresh</button><button id="resetBtn">Erase local database</button>
+</div>
+<div class="stats">
+<div class="stat"><strong id="total">—</strong><span>Current members discovered</span></div>
+<div class="stat"><strong id="done">0</strong><span>Profiles processed this scan</span></div>
+<div class="stat"><strong id="success">0</strong><span>Members with country data</span></div>
+<div class="stat"><strong id="failed">0</strong><span>Unresolved profiles</span></div>
+<div class="stat"><strong id="countries">0</strong><span>Countries / regions</span></div>
+<div class="stat"><strong id="cacheAge">Not yet cached</strong><span>Cache status</span></div>
+</div>
+<progress id="progress" value="0" max="1"></progress>
+<div class="status" id="status" role="status" aria-live="polite">Ready. Press Start to scan the current club membership.</div>
+<p class="small muted" id="detail">Member records and scan metadata are stored in this browser's IndexedDB.</p>
+</section>
+
+<section class="panel">
+<div class="topline" style="justify-content:space-between"><h2 style="margin:0">Current country / region totals</h2><span class="tag" id="tableTag">Waiting for data</span></div>
+<div class="filter-row" style="margin-top:10px">
+<label for="tableMode">Table grouping</label><select id="tableMode"><option value="country">Countries / territories</option><option value="region">Continents / regions</option></select>
+<button id="csvBtn" disabled>Export table CSV</button><button id="allCsvBtn" disabled>Export full data CSV</button><button id="jsonBtn" disabled>Export database JSON</button><button id="copyBtn" disabled>Copy table</button>
+</div>
+<div class="table-wrap"><table><thead><tr id="tableHead"><th>Country / Region</th><th>Continent</th><th class="num">Members</th></tr></thead><tbody id="results"><tr><td colspan="3" class="muted">No results yet.</td></tr></tbody><tfoot id="tableFoot"></tfoot></table></div>
+</section>
+
+<section class="panel">
+<div class="topline" style="justify-content:space-between"><h2 style="margin:0">Historical growth</h2><span class="tag">Daily · from June 1, 2026</span></div>
+<p class="small muted">Each point counts only people who are current members in the latest scan and whose join date is on or before that day. Historical lines can change when the current membership changes.</p>
+<div class="filter-row" style="margin-top:12px">
+<label>From <input type="date" id="dateFrom" min="2026-06-01" value="2026-06-01"></label>
+<label>To <input type="date" id="dateTo"></label>
+<label for="graphMode">Series type</label><select id="graphMode"><option value="country">Countries / territories</option><option value="region">Continents / regions</option></select>
+<label for="resolution">Display</label><select id="resolution"><option value="daily">Daily</option><option value="weekly">Weekly points</option></select>
+</div>
+<div class="series-menu">
+<div class="filter-row" style="justify-content:space-between">
+<strong id="seriesTitle">Choose countries / regions</strong>
+<div class="controls" style="margin:0"><button id="selectAllBtn">Select all</button><button id="selectNoneBtn">Select none</button><button id="totalBtn" class="active">Total: On</button></div>
+</div>
+<input type="search" id="seriesSearch" placeholder="Search countries or regions…" style="width:100%;margin-top:10px">
+<div class="series-list" id="seriesList"><span class="muted small">Run a scan to populate the list.</span></div>
+</div>
+<div class="chart-wrap"><canvas id="growthChart" aria-label="Historical membership growth chart"></canvas><div class="tooltip" id="tooltip"></div></div>
+<div class="legend" id="legend"></div>
+<div class="small muted" id="chartNote" style="margin-top:8px">Select one or more series to display.</div>
+</section>
+
+<section class="panel">
+<h2>Growth statistics & milestones</h2>
+<div class="stats">
+<div class="stat"><strong id="statCurrent">—</strong><span>Current members counted</span></div>
+<div class="stat"><strong id="statStart">—</strong><span>Members on June 1, 2026</span></div>
+<div class="stat"><strong id="statNet">—</strong><span>Net growth since June 1</span></div>
+<div class="stat"><strong id="statAvg">—</strong><span>Average net growth / day</span></div>
+<div class="stat"><strong id="statBest">—</strong><span>Best growth day</span></div>
+<div class="stat"><strong id="statMonth">—</strong><span>Growth this month</span></div>
+</div>
+<h3 style="margin-top:18px">Membership milestones</h3>
+<div class="table-wrap"><table><thead><tr><th>Milestone</th><th>Date reached</th><th class="num">Status</th></tr></thead><tbody id="milestones"><tr><td colspan="3" class="muted">Waiting for data.</td></tr></tbody></table></div>
+</section>
+
+<section class="panel">
+<h2>Review & diagnostics</h2>
+<p class="small muted">A profile that is closed, unavailable, missing a country, or otherwise unresolvable is excluded from the country totals and graph. The member list endpoint is the source of the current-membership roster.</p>
+<details><summary>Show failed / unclassified entries (<span id="issueCount">0</span>)</summary><textarea id="issues" readonly placeholder="No issues recorded."></textarea></details>
+<details><summary>Show scan notes</summary><textarea id="notes" readonly placeholder="No notes yet."></textarea></details>
+</section>
+
+</main>
+<script>
+(()=>{"use strict";
+const CLUB="https://api.chess.com/pub/club/the-rook-republic-chess-club/members";
+const API="https://api.chess.com/pub";
+const DB_NAME="RookRepublicInternationalTracker",DB_VERSION=1;
+const START_DAY="2026-06-01",SEVEN_DAYS=7*24*60*60*1000;
+const SPECIAL={MP:"United States",EU:"European Union",XX:"International",XXX:"International"};
+const COLORS=["#55a6ff","#54d6a1","#ffb454","#c58cff","#ff718b","#4ed1d8","#e6d35c","#8c9eff","#f08c52","#6bd17e","#dc8bd4","#9ab0c8"];
+const REGION_LIST=["Africa","Asia","Europe","North America","South America","Oceania","Other / International"];
+const REGION_CODES={
+"Africa":"DZ AO BJ BW BF BI CV CM CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG EH ZM ZW",
+"Asia":"AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TW TJ TH TL TR TM AE UZ VN YE HK MO",
+"Europe":"AL AD AT BY BE BA BG HR CZ DK EE FI FR DE GR HU IS IE IT XK LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA FO GI GG JE IM AX",
+"North America":"AG BS BB BZ CA CR CU DM DO SV GD GT HT HN JM MX NI PA KN LC VC TT US",
+"South America":"AR BO BR CL CO EC GY PY PE SR UY VE GF FK",
+"Oceania":"AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU NC PF"
+};
+const codeRegion={};for(const [region,codes] of Object.entries(REGION_CODES)){for(const code of codes.split(/\s+/))codeRegion[code]=region}
+const $=id=>document.getElementById(id);
+let db=null,runState={running:false,pause:false,force:false,startedAt:null,roster:[],processed:0,failures:[],notes:[]};
+let currentMembers=[],countryNames={},chartData=[],selectedSeries=new Set(),showTotal=true,hoverIndex=-1,hoverX=0;
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+$("dateTo").value=todayISO();
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains("users"))d.createObjectStore("users",{keyPath:"username"});if(!d.objectStoreNames.contains("meta"))d.createObjectStore("meta",{keyPath:"key"});};req.onsuccess=()=>{db=req.result;resolve(db)};req.onerror=()=>reject(req.error)})}
+function tx(store,mode="readonly"){return db.transaction(store,mode).objectStore(store)}
+function get(store,key){return new Promise((resolve,reject)=>{const r=tx(store).get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function put(store,value){return new Promise((resolve,reject)=>{const r=tx(store,"readwrite").put(value);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function del(store,key){return new Promise((resolve,reject)=>{const r=tx(store,"readwrite").delete(key);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function all(store){return new Promise((resolve,reject)=>{const r=tx(store).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+function clear(store){return new Promise((resolve,reject)=>{const r=tx(store,"readwrite").clear();r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function log(s){const line=new Date().toLocaleTimeString()+" — "+s;runState.notes.push(line);if(runState.notes.length>300)runState.notes.shift();$("notes").value=runState.notes.join("\n")}
+function status(s,c=""){const el=$("status");el.className="status "+c;el.textContent=s}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function fetchJSON(url,label){let attempt=0;while(attempt<7){attempt++;try{const r=await fetch(url,{headers:{Accept:"application/json"}});if(r.status===429||r.status>=500){if(attempt>=7)throw Error("HTTP "+r.status+" after 7 attempts");const wait=Math.min(60000,1800*2**Math.min(attempt-1,5));status(`${label}: HTTP ${r.status}; retrying in ${Math.round(wait/1000)}s…`,"warning");await sleep(wait);continue}if(!r.ok){const e=Error("HTTP "+r.status);e.status=r.status;throw e}return await r.json()}catch(e){if(e.status)throw e;if(attempt>=7)throw Error(`${e.message||"Network/CORS error"} (7 attempts)`);const wait=Math.min(60000,1800*2**Math.min(attempt-1,5));status(`${label}: network/CORS issue; retrying in ${Math.round(wait/1000)}s…`,"warning");await sleep(wait)}}}
+function codeFrom(url){if(typeof url!=="string")return"";const m=url.match(/\/country\/([^/?#]+)/i);return m?decodeURIComponent(m[1]).toUpperCase():""}
+function regionFor(code,name){if(SPECIAL[code])return"Other / International";return codeRegion[code]||"Other / International"}
+async function resolveCountry(code){if(!code)return null;if(SPECIAL[code])return SPECIAL[code];if(countryNames[code])return countryNames[code];const cached=await get("meta","country:"+code);if(cached&&cached.name){countryNames[code]=cached.name;return cached.name}const d=await fetchJSON(`${API}/country/${encodeURIComponent(code)}`,`Country ${code}`);if(!d||!d.name)throw Error("Country endpoint returned no name");countryNames[code]=String(d.name).trim();await put("meta",{key:"country:"+code,name:countryNames[code]});return countryNames[code]}
+function flattenRoster(d){const seen=new Map();for(const bucket of ["weekly","monthly","all_time"]){for(const x of Array.isArray(d[bucket])?d[bucket]:[]){const username=String(x?.username||"").trim(),key=username.toLowerCase();if(!username)continue;const joined=Number(x.joined)?Number(x.joined)*1000:null;if(!seen.has(key)||(!seen.get(key).joined&&joined))seen.set(key,{username,joined})}}return [...seen.values()]}
+async function getMeta(key){return await get("meta",key)}
+async function setMeta(key,value){await put("meta",{key,value})}
+function currentAgeText(timestamp){if(!timestamp)return"Not yet cached";const days=(Date.now()-timestamp)/86400000;return days<1?"Fresh · under 1 day":`${days.toFixed(1)} days old`}
+async function discoverRoster(){status("Fetching current club membership…");const data=await fetchJSON(CLUB,"Club membership");const roster=flattenRoster(data);if(!roster.length)throw Error("No usernames found in the club member response.");if(roster.some(x=>!x.joined))log("At least one roster entry did not include a join timestamp; it will be excluded from historical calculations until that is resolved.");return roster}
+async function profileRecord(member,refreshTime){const username=member.username;try{const profile=await fetchJSON(`${API}/player/${encodeURIComponent(username)}`,`Profile ${username}`);const code=codeFrom(profile.country);if(!code)throw Error("Profile has no country field");const name=await resolveCountry(code);return{username,countryCode:code,country:name,region:regionFor(code,name),joined:member.joined,refreshedAt:refreshTime}}catch(e){return{username,joined:member.joined,refreshedAt:refreshTime,error:e.message}}}
+async function scan(force=false){
+ if(runState.running)return;const buttonStartedAt=Date.now();runState.running=true;runState.pause=false;runState.force=force;renderBasic();
+ try{
+  const now=Date.now();let cacheStart=await getMeta("cacheStartedAt");const inProgress=await getMeta("refreshInProgress");const expired=!cacheStart||now-cacheStart.value>=SEVEN_DAYS;const fullRefresh=force||expired||!!inProgress?.value;
+  if(fullRefresh){if(force||expired||!cacheStart){cacheStart=buttonStartedAt;await setMeta("cacheStartedAt",buttonStartedAt);log(force?"Manual full refresh started.":"Cache missing or older than seven days; full refresh started.");}await setMeta("refreshInProgress",true);}
+  runState.startedAt=typeof cacheStart==="number"?cacheStart:(cacheStart?.value||buttonStartedAt);
+  runState.roster=await discoverRoster();
+  const rosterKeys=new Set(runState.roster.map(x=>x.username.toLowerCase()));
+  await setMeta("currentRoster",runState.roster);
+  const existing=await all("users"),existingMap=new Map(existing.map(x=>[x.username.toLowerCase(),x]));
+  const todo=[];
+  for(const member of runState.roster){const old=existingMap.get(member.username.toLowerCase());if((fullRefresh&&(!old||old.refreshedAt!==runState.startedAt||old.error))||!old||old.error||!old.country){todo.push(member)}else{await put("users",{...old,username:member.username,joined:member.joined,region:old.region||regionFor(old.countryCode,old.country)});}}
+  runState.processed=0;runState.failures=[];
+  $("progress").max=Math.max(1,todo.length);$("progress").value=0;
+  log(`${runState.roster.length} current members found; ${todo.length} profile lookups required${fullRefresh?" (full refresh)": " (new or unresolved profiles only)"}.`);
+  for(let i=0;i<todo.length;i++){
+   if(runState.pause)break;
+   const member=todo[i];status(`Looking up ${i+1} of ${todo.length}: ${member.username}`);
+   const rec=await profileRecord(member,runState.startedAt);await put("users",rec);
+   if(rec.error)runState.failures.push({username:member.username,reason:rec.error});
+   runState.processed++;$("progress").value=runState.processed;
+   if(i%5===0||i===todo.length-1){renderAll(false);await sleep(120)}
+   await sleep(220);
+  }
+  const doneKeys=new Set(runState.roster.map(x=>x.username.toLowerCase()));
+  // Keep only people in the latest current-members roster. Former members are intentionally excluded.
+  for(const u of await all("users"))if(!doneKeys.has(u.username.toLowerCase()))await del("users",u.username);
+  const pending=todo.length-runState.processed;
+  if(!pending&&!runState.pause){await setMeta("lastCompletedAt",Date.now());await setMeta("refreshInProgress",false);status(`Scan complete: ${runState.roster.length} current members; ${runState.failures.length} unresolved profiles.`,"success");}
+  else status(`Paused with ${pending} profile lookups remaining. Press Start / Resume to continue.`,"warning");
+ }catch(e){status("Scan error: "+e.message,"error");log("Scan error: "+e.message)}
+ finally{runState.running=false;renderAll(true)}
+}
+async function resumeScan(){
+ if(runState.running)return;
+ // Resume by starting a scan again; fresh cache avoids re-fetching already refreshed members.
+ await scan(false);
+}
+async function retryFailed(){
+ if(runState.running)return;
+ const roster=await getMeta("currentRoster");const cache=await getMeta("cacheStartedAt");runState.startedAt=cache?.value||Date.now();if(!roster?.value?.length){status("Run a scan first.","warning");return}
+ const records=await all("users");const bad=new Set(records.filter(x=>x.error).map(x=>x.username.toLowerCase()));
+ const retryList=roster.value.filter(x=>bad.has(x.username.toLowerCase()));
+ if(!retryList.length){status("There are no failed profiles to retry.","success");return}
+ runState.running=true;renderBasic();runState.failures=[];
+ try{for(let i=0;i<retryList.length;i++){if(runState.pause)break;const m=retryList[i];status(`Retrying ${i+1} of ${retryList.length}: ${m.username}`);const r=await profileRecord(m,runState.startedAt||Date.now());await put("users",r);if(r.error)runState.failures.push({username:m.username,reason:r.error});$("progress").max=retryList.length;$("progress").value=i+1;renderAll(false);await sleep(220)}status(runState.pause?"Retry paused.":"Retry finished.","success")}catch(e){status("Retry error: "+e.message,"error")}finally{runState.running=false;renderAll(true)}
+}
+function isoDay(ts){const d=new Date(ts);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function parseDay(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).getTime()}
+function dateRange(){let from=$("dateFrom").value||START_DAY,to=$("dateTo").value||todayISO();if(from<START_DAY)from=START_DAY;if(to>todayISO())to=todayISO();if(from>to)[from,to]=[to,from];return{from,to}}
+function aggregate(records,mode){const counts={};for(const r of records){if(r.error||!r.country)continue;const key=mode==="region"?(r.region||"Other / International"):r.country;counts[key]=(counts[key]||0)+1}return counts}
+function recordsForRoster(){return all("users")}
+function buildDaily(records,mode,from,to){
+ const start=parseDay(from),end=parseDay(to),step=$("resolution").value==="weekly"?7:1,dates=[];
+ for(let t=start;t<=end;t+=86400000*step)dates.push(isoDay(t));
+ if(!dates.length||dates[dates.length-1]!==to)dates.push(to);
+ const valid=records.filter(r=>!r.error&&r.country&&r.joined&&r.joined<=end+86399999);
+ const keys=new Set();for(const r of valid)keys.add(mode==="region"?(r.region||"Other / International"):r.country);
+ const series={};for(const k of keys)series[k]=[];
+ const total=[];
+ for(const day of dates){const cutoff=parseDay(day)+86399999;const counts={};let n=0;for(const r of valid){if(r.joined<=cutoff){n++;const k=mode==="region"?(r.region||"Other / International"):r.country;counts[k]=(counts[k]||0)+1}}total.push(n);for(const k of keys)series[k].push(counts[k]||0)}
+ return{dates,series,total};
+}
+function dailyTotals(records){
+ const from=START_DAY,to=todayISO(),start=parseDay(from),end=parseDay(to),days=[];
+ const valid=records.filter(r=>!r.error&&r.country&&r.joined);
+ const points=[];for(let t=start;t<=end;t+=86400000){const cutoff=t+86399999;let n=0;for(const r of valid)if(r.joined<=cutoff)n++;points.push({date:isoDay(t),count:n})}return points;
+}
+function renderTable(records){
+ const mode=$("tableMode").value,counts=aggregate(records,mode),entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const head=$("tableHead");head.innerHTML=mode==="country"?"<th>Country / Region</th><th>Continent</th><th class='num'>Members</th>":"<th>Continent / Region</th><th class='num'>Members</th>";
+ const body=$("results");body.replaceChildren();for(const [name,n]of entries){const tr=document.createElement("tr");const a=document.createElement("td");a.textContent=name;tr.append(a);if(mode==="country"){const b=document.createElement("td");const r=records.find(x=>x.country===name&&!x.error);b.textContent=r?.region||"Other / International";tr.append(b)}const c=document.createElement("td");c.className="num";c.textContent=n;tr.append(c);body.append(tr)}
+ const total=records.filter(r=>!r.error&&r.country).length;$("tableFoot").innerHTML=`<tr><td colspan="${mode==="country"?2:1}">TOTAL CURRENT MEMBERS COUNTED</td><td class="num">${total}</td></tr>`;$("tableTag").textContent=`${entries.length} ${mode==="country"?"countries / regions":"regions"} · ${total} counted`;
+}
+function seriesKeys(){const mode=$("graphMode").value;return [...new Set(currentMembers.filter(r=>!r.error&&r.country).map(r=>mode==="region"?(r.region||"Other / International"):r.country))].sort((a,b)=>a.localeCompare(b))}
+function renderSeriesList(){
+ const mode=$("graphMode").value,keys=seriesKeys(),list=$("seriesList"),search=$("seriesSearch").value.toLowerCase();$("seriesTitle").textContent=mode==="country"?"Choose countries / territories":"Choose continents / regions";list.replaceChildren();
+ for(const key of keys.filter(k=>k.toLowerCase().includes(search))){const label=document.createElement("label");label.className="series-item";const cb=document.createElement("input");cb.type="checkbox";cb.checked=selectedSeries.has(key);cb.onchange=()=>{if(cb.checked)selectedSeries.add(key);else selectedSeries.delete(key);drawChart()};const span=document.createElement("span");span.textContent=key;label.append(cb,span);list.append(label)}
+ if(!list.children.length){const s=document.createElement("span");s.className="muted small";s.textContent=keys.length?"No matches.":"No country data yet.";list.append(s)}
+}
+function hashColor(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return COLORS[Math.abs(h)%COLORS.length]}
+function drawChart(){
+ const canvas=$("growthChart"),ctx=canvas.getContext("2d"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(320,rect.width),h=rect.height||390;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const {from,to}=dateRange(),mode=$("graphMode").value;chartData=buildDaily(currentMembers,mode,from,to);const {dates,series,total}=chartData;
+ const chosen=[...selectedSeries].filter(k=>series[k]);const lines=chosen.map(k=>({name:k,values:series[k],color:hashColor(k)}));if(showTotal)lines.unshift({name:"Total members",values:total,color:"#f2f5f9",total:true});
+ if(!dates.length||!lines.length){ctx.fillStyle="#a9b8ca";ctx.font="14px system-ui";ctx.fillText("Select one or more series to display.",18,32);$("legend").replaceChildren();$("chartNote").textContent="No series selected.";return}
+ const pad={l:54,r:18,t:18,b:42},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;let max=Math.max(1,...lines.flatMap(x=>x.values));max=Math.ceil(max/10)*10||1;
+ ctx.strokeStyle="#344358";ctx.lineWidth=1;ctx.fillStyle="#a9b8ca";ctx.font="11px system-ui";ctx.textAlign="right";
+ for(let i=0;i<=5;i++){const y=pad.t+ch*i/5;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(String(Math.round(max*(1-i/5))),pad.l-8,y+4)}
+ ctx.textAlign="center";const tickCount=Math.min(6,dates.length);for(let i=0;i<tickCount;i++){const ix=Math.round(i*(dates.length-1)/Math.max(1,tickCount-1)),x=pad.l+cw*(dates.length===1?0:ix/(dates.length-1));ctx.fillText(dates[ix],x,h-13)}
+ lines.forEach(line=>{ctx.beginPath();ctx.lineWidth=line.total?2.8:2.2;ctx.strokeStyle=line.color;line.values.forEach((v,i)=>{const x=pad.l+cw*(dates.length===1?0:i/(dates.length-1)),y=pad.t+ch*(1-v/max);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();if(hoverIndex>=0&&hoverIndex<line.values.length){const x=pad.l+cw*(dates.length===1?0:hoverIndex/(dates.length-1)),y=pad.t+ch*(1-line.values[hoverIndex]/max);ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=line.color;ctx.fill()}})
+ const legend=$("legend");legend.replaceChildren();for(const line of lines){const item=document.createElement("div");item.className="legend-item";const dot=document.createElement("span");dot.className="dot";dot.style.background=line.color;const txt=document.createElement("span");txt.textContent=line.name;item.append(dot,txt);legend.append(item)}
+ $("chartNote").textContent=`${dates.length} plotted dates · ${lines.length} visible series · Current-roster reconstruction`;
+ if(hoverIndex>=0)showTooltip(hoverIndex,lines,pad,cw,ch,w);
+}
+function showTooltip(index,lines,pad,cw,ch,w){const tip=$("tooltip"),canvas=$("growthChart"),rect=canvas.getBoundingClientRect(),x=pad.l+cw*(chartData.dates.length===1?0:index/(chartData.dates.length-1));tip.replaceChildren();const title=document.createElement("strong");title.textContent=chartData.dates[index];tip.append(title);for(const line of lines){const row=document.createElement("div");row.className="tiprow";const dot=document.createElement("span");dot.className="dot";dot.style.background=line.color;const text=document.createElement("span");text.textContent=`${line.name}: ${line.values[index].toLocaleString()}`;row.append(dot,text);tip.append(row)}tip.style.display="block";const left=Math.min(Math.max(8,x+12),rect.width-tip.offsetWidth-8);tip.style.left=left+"px";tip.style.top="12px"}
+function chartPointer(ev){const canvas=$("growthChart"),r=canvas.getBoundingClientRect(),x=ev.clientX-r.left,n=chartData.dates?.length||0;const left=54,right=18,cw=r.width-left-right;if(x<left||x>r.width-right||n<1){hoverIndex=-1;$("tooltip").style.display="none";drawChart();return}hoverIndex=Math.max(0,Math.min(n-1,Math.round((x-left)/cw*(n-1))));drawChart()}
+function renderStats(records){
+ const points=dailyTotals(records),valid=records.filter(r=>!r.error&&r.country&&r.joined),current=valid.length;
+ const start=points[0]?.count||0,last=points[points.length-1]?.count||0,net=last-start,days=Math.max(1,points.length-1),avg=net/days;
+ let best={date:"—",delta:-Infinity};for(let i=1;i<points.length;i++){const d=points[i].count-points[i-1].count;if(d>best.delta)best={date:points[i].date,delta:d}}
+ const monthStart=todayISO().slice(0,8)+"01",monthPoint=points.find(x=>x.date===monthStart),monthGrowth=last-(monthPoint?.count??start);
+ $("statCurrent").textContent=current.toLocaleString();$("statStart").textContent=start.toLocaleString();$("statNet").textContent=(net>=0?"+":"")+net.toLocaleString();$("statAvg").textContent=avg.toFixed(2);$("statBest").textContent=best.delta>0?`${best.date} (+${best.delta})`:"No positive-growth day";$("statMonth").textContent=(monthGrowth>=0?"+":"")+monthGrowth.toLocaleString();
+ const targets=[100,250,500,750,1000,1500,2000,3000,5000,7500,10000],body=$("milestones");body.replaceChildren();for(const target of targets){const hit=points.find(x=>x.count>=target),tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td"),c=document.createElement("td");a.textContent=target.toLocaleString()+" members";b.textContent=hit?hit.date:"Not reached";c.textContent=hit?"Reached":"Pending";c.className="num";tr.append(a,b,c);body.append(tr)}
+}
+async function renderAll(refreshSeries=true){
+ const records=await all("users"),roster=await getMeta("currentRoster");const keys=new Set((roster?.value||[]).map(x=>x.username.toLowerCase()));currentMembers=records.filter(r=>keys.has(r.username.toLowerCase()));
+ const good=currentMembers.filter(r=>!r.error&&r.country);const fail=currentMembers.filter(r=>r.error);$("total").textContent=keys.size||"—";$("done").textContent=good.length+fail.length;$("success").textContent=good.length;$("failed").textContent=fail.length;$("countries").textContent=new Set(good.map(r=>r.country)).size;
+ const cache=await getMeta("cacheStartedAt");$("cacheAge").textContent=currentAgeText(cache?.value);$("detail").textContent=cache?.value?`Last full refresh started: ${new Date(cache.value).toLocaleString()} · Cache expires after 7 days. IndexedDB records: ${currentMembers.length}.`:"No full refresh timestamp saved yet.";
+ $("issues").value=fail.map(x=>`${x.username}: ${x.error}`).join("\n");$("issueCount").textContent=fail.length;$("csvBtn").disabled=!good.length;$("allCsvBtn").disabled=!good.length;$("jsonBtn").disabled=!currentMembers.length;$("copyBtn").disabled=!good.length;
+ renderTable(currentMembers);if(refreshSeries){const keysNow=seriesKeys();selectedSeries=new Set([...selectedSeries].filter(x=>keysNow.includes(x)));if(!selectedSeries.size&&keysNow.length)selectedSeries.add(keysNow[0]);renderSeriesList()}renderStats(currentMembers);drawChart();renderBasic();
+}
+function renderBasic(){$("startBtn").disabled=runState.running;$("pauseBtn").disabled=!runState.running;$("retryBtn").disabled=runState.running;$("forceBtn").disabled=runState.running;$("resetBtn").disabled=runState.running}
+function exportCSV(rows,name){const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function exportTable(){const mode=$("tableMode").value,records=currentMembers.filter(r=>!r.error&&r.country),counts=aggregate(records,mode);const rows=mode==="country"?[["Country / Region","Continent","Current members"],...Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,records.find(r=>r.country===k)?.region||"Other / International",v])]:[["Continent / Region","Current members"],...Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v])];exportCSV(rows,"rook-republic-country-totals.csv")}
+async function exportFull(){const records=currentMembers.filter(r=>!r.error&&r.country),rows=[["Date","Total current members",...seriesKeys().sort()]];const dates=dailyTotals(records).map(x=>x.date);for(const day of dates){const cutoff=parseDay(day)+86399999;const row=[day,records.filter(r=>r.joined<=cutoff).length];for(const key of rows[0].slice(2)){row.push(records.filter(r=>r.joined<=cutoff&&( $("graphMode").value==="region"?(r.region||"Other / International"):r.country)===key).length)}rows.push(row)}exportCSV(rows,"rook-republic-daily-growth.csv")}
+async function exportJSON(){const records=await all("users"),meta=await all("meta");const payload={exportedAt:new Date().toISOString(),club:"the-rook-republic-chess-club",historyStart:START_DAY,currentRoster:(await getMeta("currentRoster"))?.value||[],users:records,metadata:meta};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="rook-republic-tracker-database.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function copyTable(){const mode=$("tableMode").value,counts=aggregate(currentMembers.filter(r=>!r.error&&r.country),mode),rows=Object.entries(counts).sort((a,b)=>b[1]-a[1]);const txt=(mode==="country"?"Country / Region\tContinent\tMembers\n":"Region\tMembers\n")+rows.map(([k,v])=>mode==="country"?`${k}\t${currentMembers.find(r=>r.country===k)?.region||"Other / International"}\t${v}`:`${k}\t${v}`).join("\n");try{await navigator.clipboard.writeText(txt);status("Country table copied.","success")}catch(e){status("Clipboard unavailable; use CSV export.","warning")}}
+$("startBtn").onclick=resumeScan;$("pauseBtn").onclick=()=>{runState.pause=true;status("Pause requested; the current request will finish first…","warning")};$("retryBtn").onclick=retryFailed;$("forceBtn").onclick=()=>scan(true);
+$("resetBtn").onclick=async()=>{if(runState.running)return;if(confirm("Erase the tracker database and all cached country / join-date records from this browser?")){await clear("users");await clear("meta");currentMembers=[];selectedSeries.clear();runState.notes=[];runState.failures=[];renderAll();status("Local database erased. Ready for a fresh scan.")}};
+$("tableMode").onchange=()=>renderAll(false);$("graphMode").onchange=()=>{selectedSeries.clear();renderSeriesList();drawChart()};$("resolution").onchange=drawChart;$("dateFrom").onchange=drawChart;$("dateTo").onchange=drawChart;$("seriesSearch").oninput=renderSeriesList;
+$("selectAllBtn").onclick=()=>{selectedSeries=new Set(seriesKeys());renderSeriesList();drawChart()};$("selectNoneBtn").onclick=()=>{selectedSeries.clear();renderSeriesList();drawChart()};$("totalBtn").onclick=()=>{showTotal=!showTotal;$("totalBtn").textContent="Total: "+(showTotal?"On":"Off");$("totalBtn").classList.toggle("active",showTotal);drawChart()};
+$("csvBtn").onclick=exportTable;$("allCsvBtn").onclick=exportFull;$("jsonBtn").onclick=exportJSON;$("copyBtn").onclick=copyTable;
+$("growthChart").addEventListener("mousemove",chartPointer);$("growthChart").addEventListener("mouseleave",()=>{hoverIndex=-1;$("tooltip").style.display="none";drawChart()});window.addEventListener("resize",drawChart);
+(async()=>{try{await openDB();await renderAll();const cache=await getMeta("cacheStartedAt");if(cache?.value)status(`Database loaded. Last full refresh started ${new Date(cache.value).toLocaleString()}.`,"success");else status("Database ready. Press Start to begin the first scan.");}catch(e){status("IndexedDB could not be opened: "+e.message,"error")}})();
+})();
+</script></body></html>
