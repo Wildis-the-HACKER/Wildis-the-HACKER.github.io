@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Merry Christmas</title>
+        <style>
+        h1{
+    font-size:100px;
+    text-align:center;
+    font-family: 'Times New Roman', serif;
+    z-index:2;
+}
+#merry{
+    color:red;
+    z-index:3;
+}
+#christmas{
+    color:#00f900;
+}
+h2{
+    font-family:cursive;
+    color:white;
+    text-align:center;
+}
+#wish{
+    top:60px;
+}
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #1e1e1e;
+}
+
+#snowflakes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  color: #00f9ff; /* Snowflake color */
+  font-size: 1em;
+  user-select: none;
+  z-index: 1;
+  opacity: 0.8;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+  }
+}
+canvas {
+ display: block; z-index: 4; 
+ }
+        </style>
+    </head>
+    <body>
+      <h2 id="wish"><i>We Wish You A</i></h2>
+      <h1 id="merry">Merry</h1>  
+      <h1 id="christmas">Christmas</h1>
+      <h2><i>And A Happy New Year</i></h2>
+      <div id="snowflakes"></div>
+      <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const snowflakeContainer = document.getElementById('snowflakes');
+  const snowflakeCount = 200; // Initial number of snowflakes
+
+  const createSnowflake = () => {
+    const snowflake = document.createElement('div');
+    snowflake.classList.add('snowflake');
+    snowflake.textContent = '❄'; // Snowflake character
+
+    // Random position and animation duration
+    snowflake.style.left = Math.random() * window.innerWidth + 'px';
+    snowflake.style.animationDuration = Math.random() * 5 + 5 + 's'; // Between 5s and 10s
+    snowflake.style.animationDelay = Math.random() * 5 + 's'; // Random delay
+
+    // Random size for variety
+    snowflake.style.fontSize = Math.random() * 10 + 15 + 'px'; // Between 15px and 25px
+
+    snowflakeContainer.appendChild(snowflake);
+
+    // Remove the snowflake after it has fallen out of view
+    setTimeout(() => {
+      snowflake.remove();
+    }, 100000); // Lasts up to 100 seconds
+  };
+
+  // Generate initial snowflakes
+  for (let i = 0; i < snowflakeCount; i++) {
+    createSnowflake();
+  }
+
+  // Continuously generate snowflakes
+  setInterval(createSnowflake, 20);
+});
+      </script>
+    </body>
+</html>
